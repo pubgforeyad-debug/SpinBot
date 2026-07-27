@@ -15,12 +15,8 @@ const client = new Client({
   ]
 });
 
-
-// تخزين اللفات
 let spins = {};
 
-
-// الجوائز
 const prizes = [
   "VIP 🎁",
   "100 روبكس 💰",
@@ -39,91 +35,60 @@ const prizes = [
 
 
 client.once("ready", () => {
-  console.log(`✅ Online: ${client.user.tag}`);
+  console.log(`✅ البوت شغال: ${client.user.tag}`);
 });
 
 
-
-client.on("messageCreate", async message => {
-
+client.on("messageCreate", async (message) => {
   if (message.author.bot) return;
-
 
 
   // إعطاء لفة
   if (message.content.startsWith("+spin")) {
 
-
-    if (!message.member.permissions.has(
-      PermissionsBitField.Flags.Administrator
-    )) {
+    if (!message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
       return message.reply("❌ هذا الأمر للإدارة فقط");
     }
 
-
     const user = message.mentions.users.first();
-
 
     if (!user) {
       return message.reply("❌ منشن العضو");
     }
 
-
     spins[user.id] = (spins[user.id] || 0) + 1;
 
-
     return message.reply(
-      `🎡 تم إعطاء ${user} لفة!\n🎟️ عدد لفاته: ${spins[user.id]}`
+      `🎡 تم إعطاء ${user} لفة!\n🎟️ عدد اللفات: ${spins[user.id]}`
     );
-
   }
-
-
-
 
 
   // لف العجلة
   if (message.content === "!spin") {
 
-
-    let userSpins = spins[message.author.id] || 0;
-
+    const userSpins = spins[message.author.id] || 0;
 
     if (userSpins <= 0) {
-      return message.reply(
-        "❌ ليس لديك أي لفات متاحة"
-      );
+      return message.reply("❌ ليس لديك لفات متاحة");
     }
 
-
-
-    // خصم اللفة
     spins[message.author.id]--;
 
-
-
-    // اختيار الجائزة
-    const prize =
-      prizes[Math.floor(Math.random() * prizes.length)];
-
-
+    const prize = prizes[Math.floor(Math.random() * prizes.length)];
 
     const embed = new EmbedBuilder()
       .setTitle("🎡 عجلة الحظ")
       .setDescription(
-        `🎉 مبروك ${message.author}!\n\n🎁 جائزتك:\n**${prize}**\n\n🎟️ اللفات المتبقية: ${spins[message.author.id]}`
+        `🎉 مبروك ${message.author}\n\n🎁 الجائزة:\n**${prize}**\n\n🎟️ اللفات المتبقية: ${spins[message.author.id]}`
       )
       .setColor("Gold");
-
 
     message.reply({
       embeds: [embed]
     });
-
   }
-
 });
-
 
 
 client.login(process.env.TOKEN);
